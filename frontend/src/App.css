@@ -1,0 +1,76 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f3f4f6;
+  color: #1f2937;
+}
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.form {
+  display: grid;
+  gap: 10px;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button.secondary {
+  background: #6b7280;
+}
+button.danger {
+  background: #dc2626;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+/* Coloured left border shows the status */
+.job { border-left: 6px solid #9ca3af; }
+.job.applied { border-left-color: #2563eb; }
+.job.interview { border-left-color: #f59e0b; }
+.job.offer { border-left-color: #16a34a; }
+.job.rejected { border-left-color: #dc2626; }
+.job h3,
+.job p {
+  margin: 0 0 8px;
+}
+.notes,
+.empty {
+  color: #6b7280;
+}
+.error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 10px;
+  border-radius: 6px;
+}
