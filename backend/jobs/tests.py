@@ -43,3 +43,24 @@ class JobApiTests(APITestCase):
         res = self.client.delete(self.detail_url)
         self.assertEqual(res.status_code, 204)
         self.assertEqual(Job.objects.count(), 0)
+
+    def test_filter_by_status(self):
+        Job.objects.create(company='globex', role='intern', status='offer')
+        res = self.client.get(self.list_url, {'status':'offer'})
+        self.assertEqual([j['company'] for j in res.data], ['globex'])
+
+    def test_search_ignores_case(self):
+        res = self.client.get(self.list_url, {'search':'acm'})
+        self.assertEqual(len(res.data), 1)
+
+    def test_search_and_status_together(self):
+        res = self.client.get(
+            self.list_url, {'search':'acme', 'status':'offer'}
+        )
+        self.assertEqual(len(res.data), 0)
+
+    def test_invalid_status(self):
+        res = self.client.get(self.list_url, {'status':'abc'})
+        self.assertEqual(res.status_code, 400)
+
+    

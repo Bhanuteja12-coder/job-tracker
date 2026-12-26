@@ -74,3 +74,14 @@ button.danger {
   padding: 10px;
   border-radius: 6px;
 }
+
+.filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:16px;
+}
+
+.filters input {
+  flex: 1 1 220px;
+}

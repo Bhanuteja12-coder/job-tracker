@@ -1,8 +1,9 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
 
-async function request(path, method='GET', body) {
+async function request(path, method='GET', body, signal) {
     const response = await fetch(`${API_URL}${path}`, {
         method,
+        signal,
         headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : undefined,
     })
@@ -13,7 +14,14 @@ async function request(path, method='GET', body) {
     return response.status === 204 ? null : response.json()
 }
 
-export const getJobs = () => request('/jobs/')
+// export const getJobs = () => request('/jobs/')
+export function getJobs({search, status}, signal) {
+    const params = new URLSearchParams()
+    if (search) params.set('search', search)
+    if (status) params.set('status', status)
+    return request(`/jobs/?${params}`, 'GET', undefined, signal)
+
+}
 export const createJob = (job) => request('/jobs/', 'POST', job)
 export const replaceJob = (id, job) => request(`/jobs/${id}/`, 'PUT', job)
 export const updateJob = (id, changes) => request(`/jobs/${id}/`, 'PATCH', changes)
