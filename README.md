@@ -11,6 +11,10 @@ Django, Django REST Framework, SQLite, React, Vite, CSS
 | PUT    | /api/jobs/{id}/ | Replace a job  |
 | PATCH  | /api/jobs/{id}/ | Update fields  |
 | DELETE | /api/jobs/{id}/ | Delete a job   |
+
+## Search and filter
+GET /api/jobs/?search=google&status=applied
+
 ## Run locally
 Backend (from backend/):
 1. Create and activate a virtual environment

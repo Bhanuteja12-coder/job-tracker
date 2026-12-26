@@ -1,8 +1,13 @@
 import {STATUSES} from '../constants'
 
-export default function JobList({ jobs, onEdit, onStatusChange, onDelete }) {
+export default function JobList({ jobs, filtered, onEdit, onStatusChange, onDelete }) {
     if (jobs.length === 0) {
-        return <p className='empty' >No jobs yet. add your first one.</p>
+        return (
+            <p className='empty'>
+                {filtered ? 'no jobs match your search' 
+                : 'no jobs yet. add your first one'}
+            </p>
+        )
     }
 
     return (
