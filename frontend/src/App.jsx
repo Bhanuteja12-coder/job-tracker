@@ -3,6 +3,9 @@ import { createJob, deleteJob, getJobs, replaceJob, updateJob } from './api'
 import JobForm from './components/JobForm'
 import JobList from './components/JobList'
 import Filters from './components/Filters'
+import Pagination from './components/Pagination'
+
+const PAGE_SIZE = 5 
 
 export default function App() {
   const [jobs, setJobs] = useState([])
@@ -11,20 +14,31 @@ export default function App() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
+  const [ordering, setOrdering] = useState('newest')
+  const [page, setPage] = useState(1)
+  const [count, setCount] = useState(0)
+  const [confirmId, setConfirmId] = useState(null)
+
   const [version, setVersion] = useState(0)
   const reload = () => setVersion((v) => v+1)
 
   useEffect(() => {
     const controller = new AbortController()
     const timer = setTimeout(() => {
-      getJobs({search, status: statusFilter}, controller.signal)
+      const query = { search, status: statusFilter, ordering, page }
+      getJobs(query, controller.signal)
       .then((data) => {
-        setJobs(data)
+        setJobs(data.results)
+        setCount(data.count)
         setError('')
         setLoading(false)
       })
       .catch((err) => {
         if (err.name === 'AbortError')  return
+        if (err.status === 404 && page > 1) {
+          setPage(page - 1)
+          return
+        }
         setError(err.message)
         setLoading(false)
       })
@@ -34,18 +48,30 @@ export default function App() {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [search, statusFilter, version])
+  }, [search, statusFilter, ordering, page, version])
+
+  function showSaved(saved) {
+    setJobs((list) => list.map((j) => (j.id === saved.id ? saved : j)))
+  }
+
+  function changeQuery(setter, value) {
+    setter(value)
+    setPage(1)
+    setConfirmId(null)
+  }
 
   async function handleSave(form) {
     try {
       setError('')
       if (editingJob) {
-        await replaceJob(editingJob.id, form)
+        // await replaceJob(editingJob.id, form)
         // setJobs((list) => list.map((j) => (j.id === saved.id ? saved:j)))
+        showSaved(await replaceJob(editingJob.id, form))
         setEditingJob(null)
       } else {
         // const created = 
         await createJob(form)
+        setPage(1)
         // setJobs((list) => [created, ...list])
       }
       reload()
@@ -60,6 +86,7 @@ export default function App() {
     try {
       setError('')
       const saved = await updateJob(id, { status })
+      showSaved(saved)
       reload()
       // setJobs((list) => list.map((j) => (j.id === id ? saved : j)))
       if (editingJob?.id === id) setEditingJob(saved)
@@ -73,8 +100,9 @@ export default function App() {
     try {
       setError('')
       await deleteJob(id)
+      setJobs((list) => list.filter((j) => j.id !== id))
+      setConfirmId(null)
       reload()
-      // setJobs((list) => list.filter((j) => j.id !== id))
       if (editingJob?.id === id) setEditingJob(null)
     } catch (err) {
       setError(err.message)
@@ -92,17 +120,28 @@ export default function App() {
         onCancel={() => setEditingJob(null)}
       />
 
-      <Filters serach={search} status={statusFilter} 
-      onSearch={setSearch} onStatus={setStatusFilter}
-      onClear={() => {
-        setSearch('')
-        setStatusFilter('')
-      }} />
+      <Filters search={search} status={statusFilter} 
+      ordering={ordering}
+      onSearch={(value) => changeQuery(setSearch, value)}
+        onStatus={(value) => changeQuery(setStatusFilter, value)}
+        onOrdering={(value) => changeQuery(setOrdering, value)}
+        onClear={() => {
+          changeQuery(setSearch, '')
+          setStatusFilter('')
+        }} />
 
       {loading ? <p>Loading...</p> : (
-        <JobList jobs={jobs} onEdit={setEditingJob}
-        filtered={Boolean(search || statusFilter)}
-          onStatusChange={handleStatusChange} onDelete={handleDelete} />
+         <>
+          <JobList jobs={jobs} confirmId={confirmId}
+            filtered={Boolean(search || statusFilter)}
+            onEdit={setEditingJob} onStatusChange={handleStatusChange}
+            onAskDelete={setConfirmId} onDelete={handleDelete} />
+          <Pagination page={page} totalPages={Math.ceil(count / PAGE_SIZE)}
+            onPage={(value) => {
+              setPage(value)
+              setConfirmId(null)
+            }} />
+        </>
       )}
     </main>
   )

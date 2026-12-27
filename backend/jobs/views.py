@@ -1,13 +1,25 @@
 from django.shortcuts import get_object_or_404
 from django.db.models import Q
+from django.db.models.functions import Lower
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.pagination import PageNumberPagination
 
 from .models import Job
 from .serializers import JobSerializer
 
 # Create your views here.
+ORDERING = {
+    'newest': ['-created_at', '-id'],
+    'oldest': ['created_at', 'id'],
+    'company': [Lower('company').asc(), 'id'],
+    '-company': [Lower('company').desc(), '-id'],
+}
+
+class JobPagination(PageNumberPagination):
+    page_size = 5
+
 @api_view(['GET', 'POST'])
 def job_list(request):
     if request.method == 'GET':
@@ -31,8 +43,18 @@ def job_list(request):
                 Q(location__icontains=search)
             )
         
-        serializer = JobSerializer(jobs, many=True)
-        return Response(serializer.data)
+        ordering = request.query_params.get('ordering', 'newest')
+        if ordering not in ORDERING:
+            return Response(
+                {'ordering': 'invalid ordering'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        jobs = jobs.order_by(*ORDERING[ordering])
+        
+        paginator = JobPagination()
+        page = paginator.paginate_queryset(jobs, request)
+        serializer = JobSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
 
     serializer = JobSerializer(data=request.data)
     serializer.is_valid(raise_exception=True)

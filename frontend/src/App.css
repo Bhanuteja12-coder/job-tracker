@@ -85,3 +85,13 @@ button.danger {
 .filters input {
   flex: 1 1 220px;
 }
+
+pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
