@@ -1,6 +1,6 @@
 import {STATUSES} from '../constants'
 
-export default function JobList({ jobs, filtered, onEdit, onStatusChange, onDelete }) {
+export default function JobList({ jobs, filtered, confirmId, onEdit, onStatusChange, onAskDelete, onDelete }) {
     if (jobs.length === 0) {
         return (
             <p className='empty'>
@@ -24,7 +24,18 @@ export default function JobList({ jobs, filtered, onEdit, onStatusChange, onDele
                         </select>
 
                         <button onClick={() => onEdit(job)} >edit</button>
+
+                        {confirmId === job.id ? (
+                            <>
+                                <button className='danger' onClick={()=> onDelete(job.id)} >yes, delete</button>
+                                 <button className="secondary" onClick={() => onAskDelete(null)}>
+                                    Keep
+                                    </button>
+                            </>
+                        ): (
                         <button className='danger' onClick={() => onDelete(job.id)} >delete</button>
+                        )}
+
                     </div>
                 </li>
             ))}

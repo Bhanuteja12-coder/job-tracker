@@ -9,14 +9,16 @@ async function request(path, method='GET', body, signal) {
     })
 
     if (!response.ok) {
-        throw new Error(`${method} failed with status ${response.status}`)
+        const error = new Error(`${method} failed with status ${response.status}`)
+        error.status = response.status
+        throw error
     }
     return response.status === 204 ? null : response.json()
 }
 
 // export const getJobs = () => request('/jobs/')
-export function getJobs({search, status}, signal) {
-    const params = new URLSearchParams()
+export function getJobs({search, status, ordering, page}, signal) {
+    const params = new URLSearchParams({ordering, page})
     if (search) params.set('search', search)
     if (status) params.set('status', status)
     return request(`/jobs/?${params}`, 'GET', undefined, signal)
@@ -25,4 +27,4 @@ export function getJobs({search, status}, signal) {
 export const createJob = (job) => request('/jobs/', 'POST', job)
 export const replaceJob = (id, job) => request(`/jobs/${id}/`, 'PUT', job)
 export const updateJob = (id, changes) => request(`/jobs/${id}/`, 'PATCH', changes)
-export const deleteJob = (id) => request(`/jobs/${id}`, 'DELETE')
+export const deleteJob = (id) => request(`/jobs/${id}/`, 'DELETE')

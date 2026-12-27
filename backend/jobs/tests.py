@@ -13,7 +13,7 @@ class JobApiTests(APITestCase):
     def test_get_list(self):
         res = self.client.get(self.list_url)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(len(res.data), 1)
+        self.assertEqual(res.data['count'], 1)
     
     
     def test_post(self):
@@ -47,20 +47,37 @@ class JobApiTests(APITestCase):
     def test_filter_by_status(self):
         Job.objects.create(company='globex', role='intern', status='offer')
         res = self.client.get(self.list_url, {'status':'offer'})
-        self.assertEqual([j['company'] for j in res.data], ['globex'])
+        self.assertEqual([j['company'] for j in res.data['results']], ['globex'])
 
     def test_search_ignores_case(self):
         res = self.client.get(self.list_url, {'search':'acm'})
-        self.assertEqual(len(res.data), 1)
+        self.assertEqual(res.data['count'], 1)
 
     def test_search_and_status_together(self):
         res = self.client.get(
             self.list_url, {'search':'acme', 'status':'offer'}
         )
-        self.assertEqual(len(res.data), 0)
+        self.assertEqual(res.data['count'], 0)
 
     def test_invalid_status(self):
         res = self.client.get(self.list_url, {'status':'abc'})
         self.assertEqual(res.status_code, 400)
 
-    
+    def test_pagination(self):
+        for i in range(6):
+            Job.objects.create(company=f'C{i}', role='dev')
+        first = self.client.get(self.list_url)
+        second = self.client.get(self.list_url, {'page':2})
+        self.assertEqual(first.data['count'], 7)
+        self.assertEqual(len(first.data['results']), 5)
+        self.assertEqual(len(second.data['results']), 2)
+
+    def test_sort_by_company(self):
+        Job.objects.create(company='aardvark', role='Dev')
+        res = self.client.get(self.list_url, {'ordering': 'company'})
+        names = [j['company'] for j in res.data['results']]
+        self.assertEqual(names, ['aardvark', 'Acme'])
+
+    def test_invalid_ordering(self):
+        res = self.client.get(self.list_url, {'ordering':'abc'})
+        self.assertEqual(res.status_code, 400)
