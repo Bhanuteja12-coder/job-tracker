@@ -1,5 +1,5 @@
 from django.shortcuts import get_object_or_404
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.db.models.functions import Lower
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -77,3 +77,15 @@ def job_detail(request, pk):
     serializer.is_valid(raise_exception=True)
     serializer.save()
     return Response(serializer.data)
+
+@api_view(['GET'])
+def job_stats(request):
+    rows = Job.objects.order_by().values('status').annotate(total=Count('id'))
+    counts = {row['status']: row['total'] for row in rows}
+    by_status = {value: counts.get(value, 0) for value in Job.Status.values}
+    
+    return Response({
+        'total': sum(by_status.values()),
+        'by_status': by_status,
+        'recent': JobSerializer(Job.objects.all()[:3], many=True).data,
+    })

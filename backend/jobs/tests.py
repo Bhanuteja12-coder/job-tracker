@@ -81,3 +81,11 @@ class JobApiTests(APITestCase):
     def test_invalid_ordering(self):
         res = self.client.get(self.list_url, {'ordering':'abc'})
         self.assertEqual(res.status_code, 400)
+    
+    def test_stats(self):
+        Job.objects.create(company='B', role='Dev', status='offer')
+        Job.objects.create(company='C', role='Dev', status='offer')
+        res = self.client.get(reverse('job-stats'))
+        self.assertEqual(res.data['total'], 3)
+        self.assertEqual(res.data['by_status']['offer'], 2)
+        self.assertEqual(res.data['by_status']['rejected'], 0)
