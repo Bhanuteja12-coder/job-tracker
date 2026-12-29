@@ -198,3 +198,6 @@ button.danger { background: #c81e56; }
 @media (prefers-reduced-motion: reduce) {
   button, .button { transition: none; }
 }
+.field-error { color: #9d174d; font-weight: 500; }
+.form .check { display: flex; align-items: center; gap: 8px; }
+.form .check input { width: auto; }
