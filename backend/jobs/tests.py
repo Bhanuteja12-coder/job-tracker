@@ -1,9 +1,11 @@
 from django.urls import reverse
+from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
 from .models import Job
 # Create your tests here.
 class JobApiTests(APITestCase):
     def setUp(self):
+        self.client.force_authenticate(User.objects.create_user('tester'))
         self.job = Job.objects.create(
             company = 'Acme', role='Developer', notes='referral'
         )
